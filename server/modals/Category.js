@@ -5,7 +5,8 @@ const CategorySchema = new mongoose.Schema({
         type: String,
         required: true,
         unique: true,
-        trim: true
+        trim: true,
+        maxLength: 50
     },
     slug: {
         type: String,
@@ -15,11 +16,17 @@ const CategorySchema = new mongoose.Schema({
     },
     description: {
         type: String,
-        maxLength: 500
+        maxLength: 500,
+        default: ""
     },
     articleCount: {
         type: Number,
         default: 0
+    },
+    createdBy: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        required: true
     },
     isActive: {
         type: Boolean,
@@ -27,6 +34,19 @@ const CategorySchema = new mongoose.Schema({
     }
 }, { 
     timestamps: true 
+});
+
+// Pre-save middleware to generate slug from name
+CategorySchema.pre('save', function(next) {
+    if (this.isModified('name')) {
+        this.slug = this.name
+            .toLowerCase()
+            .replace(/[^a-z0-9 -]/g, '') // remove invalid chars
+            .replace(/\s+/g, '-') // replace spaces with -
+            .replace(/-+/g, '-') // collapse multiple dashes
+            .trim('-');
+    }
+    next();
 });
 
 const Category = mongoose.model("Category", CategorySchema);

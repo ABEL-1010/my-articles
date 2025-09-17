@@ -23,6 +23,15 @@ export const signup = async (req, res)=>{
         fullName, email, password: hashedPassword
     });
     const token = generateToken(newUser._id)
+    const userWithoutPassword = { ...newUser.toObject() };
+    delete userWithoutPassword.password;
+
+    res.json({
+        success: true,
+        userData: userWithoutPassword, // ← Send user without password
+        token,
+        message: "Account Created successfully"
+    });
     
     res.json({success: true, userData: newUser, token, message:"Account Created successfully"})
 
@@ -32,25 +41,32 @@ export const signup = async (req, res)=>{
    }
 }
 //controller to login user
-export const login = async (req, res) =>{
-    try{
-        const {email, password} = req.body;
-        const userData = await User.findOne({email})
+export const login = async (req, res) => {
+    try {
+        const { email, password } = req.body;
+        
+        // Check if user exists first
+        const userData = await User.findOne({ email });
+        if (!userData) {
+            return res.json({ success: false, message: "Invalid credentials" });
+        }
 
+        // Then check password
         const isPasswordCorrect = await bcrypt.compare(password, userData.password);
         
-        if (!isPasswordCorrect){
-            return res.json({success: false, message: "invalid credentials"});
+        if (!isPasswordCorrect) {
+            return res.json({ success: false, message: "Invalid credentials" });
         }
-        const token = generateToken(newData._id)
+
+        const token = generateToken(userData._id); // ← FIXED: userData, not newData
     
-    res.json({success: true, userData , token, message:"Login successful"})
+        res.json({ success: true, userData, token, message: "Login successful" });
    
-    }catch (error) {
+    } catch (error) {
         console.log(error.message);
-        res.json({success: false, message: error.message})
+        res.json({ success: false, message: error.message });
     }
-}
+};
 
 //controller to check if user is authenticated
 export const checkAuth = (req, res)=>{

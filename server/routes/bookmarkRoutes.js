@@ -13,24 +13,24 @@ import {
 import { protectRoute } from "../middleWare/auth.js";
 
 
-const router = express.Router();
+const bookmarkRouter = express.Router();
 
 // All routes require authentication
-router.use(protectRoute);
+bookmarkRouter.use(protectRoute);
 
 // Bookmark management
-router.post("/", addBookmark); // Add bookmark
-router.delete("/", removeBookmark); // Remove bookmark by articleId
-router.delete("/:id", removeBookmarkById); // Remove bookmark by bookmark ID
+bookmarkRouter.post("/", addBookmark); // Add bookmark
+bookmarkRouter.delete("/", removeBookmark); // Remove bookmark by articleId
+bookmarkRouter.delete("/:id", removeBookmarkById); // Remove bookmark by bookmark ID
 
 // Get bookmarks
-router.get("/user", getUserBookmarks); // Get user's bookmarks
-router.get("/status/:articleId", getBookmarkStatus); // Check if article is bookmarked
-router.get("/count/user", getUserBookmarkCount); // Get user's bookmark count
-router.get("/count/article/:articleId", getArticleBookmarkCount); // Get article's bookmark count
+bookmarkRouter.get("/user", getUserBookmarks); // Get user's bookmarks
+bookmarkRouter.get("/status/:articleId", getBookmarkStatus); // Check if article is bookmarked
+bookmarkRouter.get("/count/user", getUserBookmarkCount); // Get user's bookmark count
+bookmarkRouter.get("/count/article/:articleId", getArticleBookmarkCount); // Get article's bookmark count
 
 // Batch operations
-router.post("/check-multiple", checkMultipleBookmarks); // Check multiple articles bookmark status
-router.delete("/clear/all", clearAllBookmarks); // Clear all bookmarks
+bookmarkRouter.post("/check-multiple", checkMultipleBookmarks); // Check multiple articles bookmark status
+bookmarkRouter.delete("/clear/all", clearAllBookmarks); // Clear all bookmarks
 
-export default router;
+export default bookmarkRouter;
