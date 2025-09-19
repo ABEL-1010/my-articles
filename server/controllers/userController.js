@@ -3,43 +3,45 @@ import User from "../modals/User.js"
 import bcrypt from "bcryptjs";
 
 //sign up
-export const signup = async (req, res)=>{
-   const { fullName, email, password} =req.body;
-
-   try{
-    if( !fullName || !password || !email){
-        return res.json({success: false, message:"missing details"})
-
-    }
-      const user = await User.findOne({email});
-      if(user){
-        return res.json({success: false, message: "Account already exists"})
-
-    }
-    const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash(password, salt);
-
-    const newUser = await User.create({
-        fullName, email, password: hashedPassword
-    });
-    const token = generateToken(newUser._id)
-    const userWithoutPassword = { ...newUser.toObject() };
-    delete userWithoutPassword.password;
-
-    res.json({
+export const signup = async (req, res) => {
+    const { fullName, email, password } = req.body;
+  
+    try {
+      if (!fullName || !password || !email) {
+        return res.status(400).json({ success: false, message: "Missing details" });
+      }
+  
+      const user = await User.findOne({ email });
+      if (user) {
+        return res.status(400).json({ success: false, message: "Account already exists" });
+      }
+  
+      const salt = await bcrypt.genSalt(10);
+      const hashedPassword = await bcrypt.hash(password, salt);
+  
+      const newUser = await User.create({
+        fullName,
+        email,
+        password: hashedPassword,
+      });
+  
+      const token = generateToken(newUser._id);
+  
+      // Exclude password from response
+      const userWithoutPassword = newUser.toObject();
+      delete userWithoutPassword.password;
+  
+      res.status(201).json({
         success: true,
-        userData: userWithoutPassword, // ← Send user without password
+        userData: userWithoutPassword,
         token,
-        message: "Account Created successfully"
-    });
-    
-    res.json({success: true, userData: newUser, token, message:"Account Created successfully"})
-
-   }catch (error){
-    console.log(error.message);
-    res.json({success: false, message: error.message})
-   }
-}
+        message: "Account created successfully",
+      });
+    } catch (error) {
+      console.error(error.message);
+      res.status(500).json({ success: false, message: error.message });
+    }
+  };
 //controller to login user
 export const login = async (req, res) => {
     try {

@@ -22,7 +22,7 @@ const LoginPage = () => {
       if (response.data.success) {
         login(response.data.userData, response.data.token)
         toast.success('Login successful! 🎉')
-        navigate('/dashboard') // Redirect to dashboard
+        navigate('/landing'); // Redirect to dashboard
       }
     } catch (error) {
       toast.error(error.response?.data?.message || 'Login failed')

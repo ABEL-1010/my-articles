@@ -14,10 +14,23 @@ import bookmarkRouter from './routes/bookmarkRoutes.js';
 const app = express();
 
 app.use(express.json());
-app.use(cors({
-    origin: 'http://localhost:5173', // Your React app URL
-    credentials: true
-  }));
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      // allow requests with no origin (like curl or Postman)
+      if (!origin) return callback(null, true);
+
+      // allow all localhost ports for dev
+      if (origin.startsWith("http://localhost:")) {
+        return callback(null, true);
+      }
+
+      // restrict everything else
+      return callback(new Error("Not allowed by CORS"));
+    },
+    credentials: true,
+  })
+);
     
 
 
@@ -29,9 +42,14 @@ app.use("/api/categories", categoryRouter);
 app.use("/api/bookmarks", bookmarkRouter);
 
 //connect to mongodb
-await connectDB();
+// Start server after DB connects
+const startServer = async () => {
+  await connectDB();
 
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}`);
-});
+  const PORT = process.env.PORT || 5000;
+  app.listen(PORT, () => {
+    console.log(`🚀 Server running on port ${PORT}`);
+  });
+};
+
+startServer();

@@ -22,7 +22,7 @@ const Dashboard = () => {
           <div className="bg-green-50 p-4 rounded-lg border border-green-100">
             <h3 className="font-semibold text-green-700 mb-2">Readers</h3>
             <p className="text-2xl font-bold">0</p>
-          </div>
+          </div> 
           <div className="bg-purple-50 p-4 rounded-lg border border-purple-100">
             <h3 className="font-semibold text-purple-700 mb-2">Engagement</h3>
             <p className="text-2xl font-bold">0%</p>
