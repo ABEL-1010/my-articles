@@ -6,6 +6,7 @@ import { authAPI } from "../api/auth.js";
 import { useAuth } from '../../context/useAuth';
 import toast from "react-hot-toast";
 
+
 const SignUpPage = () => {
   const [formData, setFormData] = useState({
     fullName: "",
@@ -50,7 +51,7 @@ const SignUpPage = () => {
       if (response.data.success) {
         login(response.data.userData, response.data.token);
         toast.success("Account created successfully! 🎉");
-        navigate("/dashboard");
+        navigate("/landing");
       }
     } catch (error) {
       console.error("Signup error details:", error);
@@ -77,6 +78,7 @@ const SignUpPage = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+      
       <div className="max-w-md w-full space-y-8">
         <div>
           <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">

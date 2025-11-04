@@ -3,6 +3,7 @@ import User from "../modals/User.js"
 import bcrypt from "bcryptjs";
 
 //sign up
+// signup
 export const signup = async (req, res) => {
     const { fullName, email, password } = req.body;
   
@@ -11,8 +12,8 @@ export const signup = async (req, res) => {
         return res.status(400).json({ success: false, message: "Missing details" });
       }
   
-      const user = await User.findOne({ email });
-      if (user) {
+      const existingUser = await User.findOne({ email });
+      if (existingUser) {
         return res.status(400).json({ success: false, message: "Account already exists" });
       }
   
@@ -27,7 +28,6 @@ export const signup = async (req, res) => {
   
       const token = generateToken(newUser._id);
   
-      // Exclude password from response
       const userWithoutPassword = newUser.toObject();
       delete userWithoutPassword.password;
   
@@ -42,38 +42,45 @@ export const signup = async (req, res) => {
       res.status(500).json({ success: false, message: error.message });
     }
   };
-//controller to login user
-export const login = async (req, res) => {
+  
+  // login
+  export const login = async (req, res) => {
     try {
-        const { email, password } = req.body;
-        
-        // Check if user exists first
-        const userData = await User.findOne({ email });
-        if (!userData) {
-            return res.json({ success: false, message: "Invalid credentials" });
-        }
-
-        // Then check password
-        const isPasswordCorrect = await bcrypt.compare(password, userData.password);
-        
-        if (!isPasswordCorrect) {
-            return res.json({ success: false, message: "Invalid credentials" });
-        }
-
-        const token = generateToken(userData._id); // ← FIXED: userData, not newData
-    
-        res.json({ success: true, userData, token, message: "Login successful" });
-   
+      const { email, password } = req.body;
+  
+      const user = await User.findOne({ email });
+      if (!user) {
+        return res.status(400).json({ success: false, message: "Invalid credentials" });
+      }
+  
+      const isPasswordCorrect = await bcrypt.compare(password, user.password);
+      if (!isPasswordCorrect) {
+        return res.status(400).json({ success: false, message: "Invalid credentials" });
+      }
+  
+      const token = generateToken(user._id);
+  
+      // ✅ remove password before sending back
+      const userWithoutPassword = user.toObject();
+      delete userWithoutPassword.password;
+  
+      res.json({
+        success: true,
+        userData: userWithoutPassword,
+        token,
+        message: "Login successful",
+      });
     } catch (error) {
-        console.log(error.message);
-        res.json({ success: false, message: error.message });
+      console.error(error.message);
+      res.status(500).json({ success: false, message: error.message });
     }
-};
-
-//controller to check if user is authenticated
-export const checkAuth = (req, res)=>{
-    res.json({success: true, user: req.user});  
-}
+  };
+  
+  // checkAuth
+  export const checkAuth = (req, res) => {
+    res.json({ success: true, user: req.user });
+  };
+  
 
 //controller to update user
 export const updateUser = async (req, res) => {

@@ -26,6 +26,11 @@ export const createArticle = async (req, res) => {
             tags
         });
         
+        await newArticle.save();
+
+        // ✅ Debug log to see in backend console
+        console.log(" New Article Saved:", newArticle);
+        
         res.json({ success: true, article });
     } catch (error) {
         res.json({ success: false, message: error.message });

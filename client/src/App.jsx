@@ -7,7 +7,8 @@ import Dashboard from './pages/Dashboard';
 import CreatingArticle from './pages/CreatingArticle';
 import AuthProvider from '../context/AuthProvider';
 import { useAuth } from '../context/useAuth';
-import Header from './pages/Header';
+import Header from './component/Header';
+
 import { Toaster } from 'react-hot-toast';
 
 // Private Route Component
@@ -20,11 +21,16 @@ const App = () => {
   return (
     <AuthProvider>
       <Router>
-        <Header /> {/* Header always visible */}
-        
+                
         <Routes>
-          <Route path="/login" element={<LoginPage />} /> {/* Login is first page */}
+          {/* Default route goes to login */}
+          <Route path="/" element={<Navigate to="/login" />} />
+
+          {/* Public Routes */}
+          <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<SignUpPage />} />
+
+        {/* Protected Routes */}
           <Route path="/landing" element={<PrivateRoute element={<LandingPage />} />} />
           <Route path="/dashboard" element={<PrivateRoute element={<Dashboard />} />} />
           <Route path="/CreateArticle" element={<PrivateRoute element={<CreatingArticle />} />} />
